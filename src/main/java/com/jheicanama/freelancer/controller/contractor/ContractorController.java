@@ -9,10 +9,7 @@ import com.jheicanama.freelancer.service.user.ContractorService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/contractor")
@@ -22,7 +19,7 @@ public class ContractorController {
     private ContractorService contractorService;
 
     @PostMapping("/create")
-    public ResponseEntity<?> createContractor(ContractorRequest contractor) {
+    public ResponseEntity<?> createContractor(@RequestBody ContractorRequest contractor) {
         try {
             ContractorResponse contractorResponse = contractorService.createContractor(contractor);
             return ResponseEntity.ok(contractorResponse);
@@ -32,7 +29,7 @@ public class ContractorController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> loginContractor(LoginRequest request) {
+    public ResponseEntity<?> loginContractor(@RequestBody LoginRequest request) {
         try {
             LoginResponse login = contractorService.contractorLogin(request);
             return ResponseEntity.ok(login);
