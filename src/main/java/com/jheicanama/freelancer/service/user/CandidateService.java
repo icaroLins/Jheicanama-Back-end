@@ -3,8 +3,8 @@ package com.jheicanama.freelancer.service.user;
 import com.jheicanama.freelancer.dto.login.LoginRequest;
 import com.jheicanama.freelancer.dto.token.TokenRequest;
 import com.jheicanama.freelancer.dto.login.LoginResponse;
-import com.jheicanama.freelancer.dto.user.CandidateRequest;
-import com.jheicanama.freelancer.dto.user.CandidateResponse;
+import com.jheicanama.freelancer.dto.candidate.CandidateRequest;
+import com.jheicanama.freelancer.dto.candidate.CandidateResponse;
 import com.jheicanama.freelancer.enums.Role;
 import com.jheicanama.freelancer.model.user.Candidate;
 import com.jheicanama.freelancer.repository.candidate.CandidateRepository;
@@ -48,7 +48,7 @@ public class CandidateService {
         candidate.setPassWord(passwordEncrypted);
         candidate.setName(candidateRequest.getName());
         candidate.setFotoPerfilUrl(candidateRequest.getFotoPerfil());
-        candidate.setDataNacimento(candidateRequest.getDataNascimento());
+        candidate.setDataNacimento(candidateRequest.getDataNacimento());
         candidate.setRole(candidateRequest.getRole());
 
         Candidate candidateSave = candidateRepository.save(candidate);
@@ -59,7 +59,6 @@ public class CandidateService {
         candidateResponse.setName(candidateSave.getName());
         candidateResponse.setCpf(candidateSave.getCpf());
         candidateResponse.setDataNascimento(candidateSave.getDataNacimento());
-        candidateResponse.setFotoPerfil(candidateSave.getFotoPerfilUrl());
 
         return candidateResponse;
     }
@@ -76,19 +75,21 @@ public class CandidateService {
             throw new RuntimeException("Senha incorreta");
         }
 
+
         TokenRequest tokenRequest = new TokenRequest(user.getEmail(),user.getId(),user.getRole());
 
         token = jwtUtil.generationToken(tokenRequest);
 
         return new LoginResponse(token, user.getId(), user.getEmail());
     }
-
     public Candidate findEntityByEmail(String email) {
         return candidateRepository.findByEmail(email);
     }
 
-    public CandidateResponse searchByEmail (String email, Role role) {
-        Candidate candidate = candidateRepository.findByEmailAndRole(email, role);
+
+
+    public CandidateResponse searchByEmail (String email ) {
+        Candidate candidate = candidateRepository.findByEmail(email);
 
         CandidateResponse candidateResponse = new CandidateResponse();
 
@@ -96,7 +97,6 @@ public class CandidateService {
         candidateResponse.setEmail(candidate.getEmail());
         candidateResponse.setName(candidate.getName());
         candidateResponse.setCpf(candidate.getCpf());
-        candidateResponse.setFotoPerfil(candidate.getFotoPerfilUrl());
         candidateResponse.setDataNascimento(candidate.getDataNacimento());
 
         return  candidateResponse;

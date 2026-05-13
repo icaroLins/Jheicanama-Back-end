@@ -26,9 +26,6 @@ public class ContractorService {
         String cnpjLimpo = user.getCnpj().replaceAll("\\D", "");
         user.setCnpj(cnpjLimpo);
 
-        if(contractorRepository.findByCnpj(cnpjLimpo) != null){
-            throw new RuntimeException("CNPJ já cadastrado!");
-        }
         if(contractorRepository.findByEmail(user.getEmail())!=null){
             throw new RuntimeException("Email já cadastrado!");
         }
@@ -41,7 +38,7 @@ public class ContractorService {
         contractor.setCnpj(user.getCnpj());
         contractor.setEmpresa(user.getEmpresa());
         contractor.setTelefone(user.getTelefone());
-        contractor.setName(user.getNome());
+        contractor.setName(user.getName());
         contractor.setFotoPerfilUrl(user.getFotoPerfil());
         contractor.setPassWord(passwordEncrypted);
         contractor.setRole(user.getRole());
@@ -53,9 +50,8 @@ public class ContractorService {
         contractorResponse.setCnpj(savedContractor.getCnpj());
         contractorResponse.setEmail(savedContractor.getEmail());
         contractorResponse.setTelefone(savedContractor.getTelefone());
-        contractorResponse.setNome(savedContractor.getName());
+        contractorResponse.setName(savedContractor.getName());
         contractorResponse.setEmpresa(savedContractor.getEmpresa());
-        contractorResponse.setFotoPerfil(savedContractor.getFotoPerfilUrl());
 
         return contractorResponse;
     }
@@ -89,11 +85,11 @@ public class ContractorService {
         ContractorResponse response = new ContractorResponse();
 
         response.setEmail(user.getEmail());
-        response.setNome(user.getName());
-        response.setFotoPerfil(user.getFotoPerfilUrl());
+        response.setName(user.getName());
         response.setCnpj(user.getCnpj());
         response.setEmpresa(user.getEmpresa());
         response.setTelefone(user.getTelefone());
+        response.setId(user.getId());
 
         return response;
     }
