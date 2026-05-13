@@ -4,11 +4,13 @@ import com.jheicanama.freelancer.enums.StatusCandidatura;
 import com.jheicanama.freelancer.model.job.JobVacancies;
 import com.jheicanama.freelancer.model.user.Candidate;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
 @Entity
-
+@Getter @Setter
 public class Candidacy {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,43 +29,12 @@ public class Candidacy {
     @Enumerated(EnumType.STRING)
     private StatusCandidatura status = StatusCandidatura.PENDENTE;
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Candidate getUser() {
-        return user;
-    }
-
-    public void setUser(Candidate user) {
+    public Candidacy(Candidate user, JobVacancies vagas) {
         this.user = user;
-    }
-
-    public JobVacancies getVagas() {
-        return vagas;
-    }
-
-    public void setVagas(JobVacancies vagas) {
         this.vagas = vagas;
     }
 
-    public LocalDateTime getDataCandidatura() {
-        return dataCandidatura;
-    }
+    public Candidacy(){
 
-    public void setDataCandidatura(LocalDateTime dataCandidatura) {
-        this.dataCandidatura = dataCandidatura;
-    }
-
-    public StatusCandidatura getStatus() {
-        return status;
-    }
-
-    public void setStatus(StatusCandidatura status) {
-        this.status = status;
     }
 }
