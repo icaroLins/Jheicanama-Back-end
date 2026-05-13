@@ -1,5 +1,8 @@
 package com.jheicanama.freelancer.dto.login;
 
+import lombok.Data;
+
+@Data
 public class LoginResponse {
     private String token;
     private Long userId;
@@ -9,17 +12,5 @@ public class LoginResponse {
         this.token = token;
         this.userId = userId;
         this.email = email;
-    }
-
-    public String getToken() {
-        return token;
-    }
-
-    public Long getUserId() {
-        return userId;
-    }
-
-    public String getEmail() {
-        return email;
     }
 }
