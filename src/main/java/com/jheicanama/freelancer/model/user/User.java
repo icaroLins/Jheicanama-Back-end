@@ -1,12 +1,17 @@
 package com.jheicanama.freelancer.model.user;
 
 
+import com.jheicanama.freelancer.enums.Role;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import lombok.Getter;
+import lombok.Setter;
 
 
 @MappedSuperclass
+@Getter
+@Setter
 public abstract class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,43 +32,25 @@ public abstract class User {
     @Column(name = "foto_perfil")
     private String fotoPerfilUrl;
 
-    public Long getId() {
-        return id;
-    }
+    @Enumerated(EnumType.STRING)
+    private Role role;
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getPassWord() {
-        return passWord;
-    }
-
-    public void setPassWord(String passWord) {
+    public User(String passWord, Long id, String name, String email, Role role, String fotoPerfilUrl) {
         this.passWord = passWord;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
+        this.id = id;
         this.name = name;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
         this.email = email;
-    }
-
-    public String getFotoPerfilUrl() {
-        return fotoPerfilUrl;
-    }
-
-    public void setFotoPerfilUrl(String fotoPerfilUrl) {
+        this.role = role;
         this.fotoPerfilUrl = fotoPerfilUrl;
     }
+
+    public User(String passWord, String name, String email, String fotoPerfilUrl, Role role) {
+        this.passWord = passWord;
+        this.name = name;
+        this.email = email;
+        this.fotoPerfilUrl = fotoPerfilUrl;
+        this.role = role;
+    }
+
+    public User() {}
 }

@@ -2,8 +2,11 @@ package com.jheicanama.freelancer.model.job;
 
 import com.jheicanama.freelancer.model.user.Contractor;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter @Setter
 public class JobVacancies {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -18,51 +21,12 @@ public class JobVacancies {
     @JoinColumn(name = "contractor_id")
     private Contractor contractor;
 
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
+    public JobVacancies(String title, String description, Double wage, String area, Contractor contractor) {
         this.title = title;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
         this.description = description;
-    }
-
-    public Double getWage() {
-        return wage;
-    }
-
-    public void setWage(Double wage) {
         this.wage = wage;
-    }
-
-    public String getArea() {
-        return area;
-    }
-
-    public void setArea(String area) {
         this.area = area;
-    }
-
-    public Contractor getContractor() {
-        return contractor;
-    }
-
-    public void setContractor(Contractor contractor) {
         this.contractor = contractor;
     }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getId() {
-        return id;
-    }
+    public JobVacancies() {}
 }
