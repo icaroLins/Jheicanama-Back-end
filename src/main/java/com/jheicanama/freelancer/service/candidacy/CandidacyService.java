@@ -1,5 +1,7 @@
 package com.jheicanama.freelancer.service.candidacy;
 
+import com.jheicanama.freelancer.dto.candidacy.CandidacyResponse;
+import com.jheicanama.freelancer.dto.job.JobResponse;
 import com.jheicanama.freelancer.enums.StatusCandidatura;
 import com.jheicanama.freelancer.model.candidacy.Candidacy;
 import com.jheicanama.freelancer.model.job.JobVacancies;
@@ -24,7 +26,7 @@ public class CandidacyService {
         this.userRepository = userRepository;
     }
 
-    public Candidacy candidatar(Long userId, Long vagaId) {
+    public CandidacyResponse candidatar(Long userId, Long vagaId) {
         Candidate user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Usuario não encontrado"));
 
@@ -35,17 +37,25 @@ public class CandidacyService {
         candidatura.setUser(user);
         candidatura.setVagas(vagas);
 
-        return candidaturaRepository.save(candidatura);
+        candidaturaRepository.save(candidatura);
+
+        CandidacyResponse candidacyResponse = new CandidacyResponse(candidatura.getId(),candidatura.getUser().getName(),
+                candidatura.getVagas().getTitle(), candidatura.getVagas().getContractor().getName(), candidatura.getStatus()
+                );
+
+        return candidacyResponse;
     }
 
-    public List<Candidacy> listarPorVagas(Long vagaId) {
+    public List<CandidacyResponse> listarPorVagas(Long vagaId) {
         JobVacancies vagas = jobRepository.findById(vagaId)
                 .orElseThrow(() -> new RuntimeException("vaga não encontrada"));
 
-        return candidaturaRepository.findByVagas(vagas);
+        return candidaturaRepository.findByVagas(vagas).stream().map(response -> new CandidacyResponse(response.getId(),
+                response.getUser().getName(), response.getVagas().getTitle(), response.getVagas().getContractor().getName(), response.getStatus()
+        )).toList();
     }
 
-    public Candidacy aceitarCandidatura(Long candidaturaId, Long contractorId) {
+    public CandidacyResponse aceitarCandidatura(Long candidaturaId, Long contractorId) {
         Candidacy candidatura = candidaturaRepository.findById(candidaturaId)
                 .orElseThrow(() -> new RuntimeException("Candidatura não encontrada"));
 
@@ -58,10 +68,14 @@ public class CandidacyService {
         candidatura.setStatus(StatusCandidatura.ACEITO);
         candidaturaRepository.save(candidatura);
 
-        return candidatura;
+        CandidacyResponse candidacyResponse =new CandidacyResponse(candidatura.getId(),candidatura.getUser().getName(),
+                candidatura.getVagas().getTitle(), candidatura.getVagas().getContractor().getName(), candidatura.getStatus()
+                );
+
+        return candidacyResponse;
     }
 
-    public Candidacy recusarCandidatura(Long candidaturaId, Long contractorId){
+    public CandidacyResponse recusarCandidatura(Long candidaturaId, Long contractorId){
         Candidacy candidatura = candidaturaRepository.findById(candidaturaId)
                 .orElseThrow(()-> new RuntimeException("Candidatura não encontrada"));
 
@@ -73,19 +87,21 @@ public class CandidacyService {
 
         candidatura.setStatus(StatusCandidatura.RECUSADO);
         candidaturaRepository.save(candidatura);
+        CandidacyResponse candidacyResponse =new CandidacyResponse(candidatura.getId(),candidatura.getUser().getName(),
+                candidatura.getVagas().getTitle(), candidatura.getVagas().getContractor().getName(), candidatura.getStatus()
+        );
 
-        return candidatura;
+        return candidacyResponse;
     }
 
-    public List<Candidacy> getCandidaturasDoCandidato(Long candidateId) {
+    public List<CandidacyResponse> getCandidaturasDoCandidato(Long candidateId) {
         Candidate candidate = userRepository.findById(candidateId)
                 .orElseThrow(() -> new RuntimeException("Candidato não encontrado"));
 
-        return candidaturaRepository.findByUser(candidate);
-    }
-
-    public void deletCandidatura(){
-        candidaturaRepository.deleteAll();
+        return candidaturaRepository.findByUser(candidate).stream().map(response -> new CandidacyResponse(
+                response.getId(), response.getUser().getName(), response.getVagas().getTitle(),
+                response.getVagas().getContractor().getName(), response.getStatus()
+        )).toList();
     }
 
     public void deletarPorVaga(Long vagaId){
