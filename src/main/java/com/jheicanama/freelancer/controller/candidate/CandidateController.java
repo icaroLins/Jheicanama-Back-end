@@ -2,8 +2,8 @@ package com.jheicanama.freelancer.controller.candidate;
 
 import com.jheicanama.freelancer.dto.login.LoginRequest;
 import com.jheicanama.freelancer.dto.login.LoginResponse;
-import com.jheicanama.freelancer.dto.user.CandidateRequest;
-import com.jheicanama.freelancer.dto.user.CandidateResponse;
+import com.jheicanama.freelancer.dto.candidate.CandidateRequest;
+import com.jheicanama.freelancer.dto.candidate.CandidateResponse;
 import com.jheicanama.freelancer.enums.Role;
 import com.jheicanama.freelancer.model.user.Candidate;
 import com.jheicanama.freelancer.service.user.CandidateService;
@@ -40,11 +40,11 @@ public class CandidateController {
         }
     }
 
-    @GetMapping("/me/{role}")
-    public ResponseEntity<?> findCandidadate(Authentication authentication, @PathVariable Role  role) {
+    @GetMapping("/me")
+    public ResponseEntity<?> findCandidadate(Authentication authentication) {
         String email = authentication.getName();
 
-        CandidateResponse response =candidateService.searchByEmail(email, role);
+        CandidateResponse response =candidateService.searchByEmail(email);
 
         return ResponseEntity.ok(response);
     }

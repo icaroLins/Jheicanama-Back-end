@@ -1,5 +1,7 @@
 package com.jheicanama.freelancer.controller.job;
 
+import com.jheicanama.freelancer.dto.job.JobRequest;
+import com.jheicanama.freelancer.dto.job.JobResponse;
 import com.jheicanama.freelancer.model.job.JobVacancies;
 import com.jheicanama.freelancer.model.user.Contractor;
 import com.jheicanama.freelancer.service.job.JobService;
@@ -21,23 +23,23 @@ public class JobController {
     private ContractorService contractorService;
 
     @PostMapping("/create")
-    public ResponseEntity<?> creatJob(Authentication authentication, @RequestBody JobVacancies job){
+    public ResponseEntity<?> creatJob(Authentication authentication, @RequestBody JobRequest job){
         String email = authentication.getName();
         Contractor contractor = contractorService.contractorFindByEmail(email);
 
         job.setContractor(contractor);
 
-        JobVacancies newJob = jobService.createJob(job);
+        JobResponse newJob = jobService.createJob(job);
         return ResponseEntity.ok(newJob);
     }
 
     @PutMapping("/update/{id}")
-    public ResponseEntity<?> updateJob(Authentication authentication, @RequestBody JobVacancies job, @PathVariable Long id){
+    public ResponseEntity<?> updateJob(Authentication authentication, @RequestBody JobRequest job, @PathVariable Long id){
         String email = authentication.getName();
         Contractor contractor = contractorService.contractorFindByEmail(email);
         job.setContractor(contractor);
 
-        JobVacancies update = jobService.edidVaga(id, contractor.getId(), job);
+        JobResponse update = jobService.edidVaga(id, contractor.getId(), job);
         return ResponseEntity.ok(update);
     }
 
@@ -50,12 +52,20 @@ public class JobController {
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping("/get/{jobId}")
-    public ResponseEntity<?> getJobById(Authentication authentication, @PathVariable Long jobId){
+    @GetMapping("/get")
+    public ResponseEntity<?> getJobById(Authentication authentication){
         String email = authentication.getName();
         Contractor contractor = contractorService.contractorFindByEmail(email);
 
-        List<JobVacancies> jobContractors = jobService.getJobByContractor(contractor.getId());
+        List<JobResponse> jobContractors = jobService.getJobByContractor(contractor.getId());
         return ResponseEntity.ok(jobContractors);
+    }
+
+    @GetMapping("/getcandidates")
+    public ResponseEntity<?> getJobByCandidate(Authentication authentication){
+        String email = authentication.getName();
+
+        List<JobResponse> jobAll = jobService.getJobByCandidate();
+        return ResponseEntity.ok(jobAll);
     }
 }
