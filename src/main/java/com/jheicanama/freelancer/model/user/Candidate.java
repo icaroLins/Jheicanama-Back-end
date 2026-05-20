@@ -13,7 +13,7 @@ import lombok.Setter;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "candidatos")
+@Table
 @Getter
 @Setter
 public class Candidate extends User{

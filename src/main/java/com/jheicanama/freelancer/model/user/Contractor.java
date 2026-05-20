@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "contratantes")
+@Table
 @Getter
 @Setter
 public class Contractor extends User{
