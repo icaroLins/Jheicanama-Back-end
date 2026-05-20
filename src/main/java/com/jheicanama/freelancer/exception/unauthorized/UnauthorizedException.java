@@ -1,0 +1,7 @@
+package com.jheicanama.freelancer.exception.unauthorized;
+
+public class UnauthorizedException extends RuntimeException {
+    public UnauthorizedException(String message) {
+        super(message);
+    }
+}
