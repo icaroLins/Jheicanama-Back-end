@@ -6,6 +6,10 @@ import com.jheicanama.freelancer.dto.login.LoginResponse;
 import com.jheicanama.freelancer.dto.candidate.CandidateRequest;
 import com.jheicanama.freelancer.dto.candidate.CandidateResponse;
 import com.jheicanama.freelancer.enums.Role;
+import com.jheicanama.freelancer.exception.base.BusinessException;
+import com.jheicanama.freelancer.exception.conflict.ConflictException;
+import com.jheicanama.freelancer.exception.notFound.NotFoundException;
+import com.jheicanama.freelancer.exception.unauthorized.UnauthorizedException;
 import com.jheicanama.freelancer.model.user.Candidate;
 import com.jheicanama.freelancer.repository.candidate.CandidateRepository;
 import com.jheicanama.freelancer.security.JwtUtil;
@@ -30,14 +34,14 @@ public class CandidateService {
         candidateRequest.setCpf(cpfLimpo);
 
         if(!ValidatorCpf.isValid(candidateRequest.getCpf())){
-            throw new RuntimeException("CPF invalido!");
+            throw new BusinessException("CPF invalido!");
         }
 
         if(candidateRepository.findByCpf(candidateRequest.getCpf()) != null){
-            throw new RuntimeException("CPF ja cadastrado!");
+            throw new ConflictException("CPF ja cadastrado!");
         }
         if(candidateRepository.findByEmail(candidateRequest.getEmail()) != null){
-            throw new RuntimeException("Email ja cadastrado!");
+            throw new ConflictException("Email ja cadastrado!");
         }
 
         String passwordEncrypted = passwordEncoder.encode(candidateRequest.getPassword());
@@ -68,11 +72,11 @@ public class CandidateService {
         Candidate user = candidateRepository.findByEmail(request.getEmail());
 
         if (user == null) {
-            throw new RuntimeException("Email incorreto");
+            throw new UnauthorizedException("Email ou Senha invalido");
         }
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassWord())) {
-            throw new RuntimeException("Senha incorreta");
+            throw new RuntimeException("Email ou Senha invalido");
         }
 
 
@@ -83,13 +87,23 @@ public class CandidateService {
         return new LoginResponse(token, user.getId(), user.getEmail());
     }
     public Candidate findEntityByEmail(String email) {
-        return candidateRepository.findByEmail(email);
+        Candidate candidate = candidateRepository.findByEmail(email);
+
+        if (candidate == null) {
+            throw new NotFoundException("Usuario nao encontrado");
+        }
+
+        return candidate;
     }
 
 
 
     public CandidateResponse searchByEmail (String email ) {
         Candidate candidate = candidateRepository.findByEmail(email);
+
+        if(candidate == null){
+            throw new NotFoundException("Candidato não encontrado!");
+        }
 
         CandidateResponse candidateResponse = new CandidateResponse();
 
