@@ -6,6 +6,7 @@ import com.jheicanama.freelancer.dto.login.LoginRequest;
 import com.jheicanama.freelancer.dto.login.LoginResponse;
 import com.jheicanama.freelancer.model.user.Contractor;
 import com.jheicanama.freelancer.service.user.ContractorService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -19,23 +20,15 @@ public class ContractorController {
     private ContractorService contractorService;
 
     @PostMapping("/create")
-    public ResponseEntity<?> createContractor(@RequestBody ContractorRequest contractor) {
-        try {
-            ContractorResponse contractorResponse = contractorService.createContractor(contractor);
-            return ResponseEntity.ok(contractorResponse);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<?> createContractor(@RequestBody @Valid ContractorRequest contractor) {
+        ContractorResponse contractorResponse = contractorService.createContractor(contractor);
+        return ResponseEntity.ok(contractorResponse);
     }
 
     @PostMapping("/login")
     public ResponseEntity<?> loginContractor(@RequestBody LoginRequest request) {
-        try {
-            LoginResponse login = contractorService.contractorLogin(request);
-            return ResponseEntity.ok(login);
-        }catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        LoginResponse login = contractorService.contractorLogin(request);
+        return ResponseEntity.ok(login);
     }
 
     @GetMapping("/me")

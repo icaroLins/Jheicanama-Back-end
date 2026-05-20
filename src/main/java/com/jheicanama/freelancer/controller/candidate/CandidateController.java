@@ -4,8 +4,6 @@ import com.jheicanama.freelancer.dto.login.LoginRequest;
 import com.jheicanama.freelancer.dto.login.LoginResponse;
 import com.jheicanama.freelancer.dto.candidate.CandidateRequest;
 import com.jheicanama.freelancer.dto.candidate.CandidateResponse;
-import com.jheicanama.freelancer.enums.Role;
-import com.jheicanama.freelancer.model.user.Candidate;
 import com.jheicanama.freelancer.service.user.CandidateService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,31 +18,23 @@ public class CandidateController {
     private CandidateService candidateService;
 
     @PostMapping("/create")
-    public ResponseEntity<?> cadastrar(@RequestBody @Valid CandidateRequest candidate) {
-        try {
-            CandidateResponse response =candidateService.createCandidate(candidate);
+    public ResponseEntity<?> createCandidate(@RequestBody @Valid CandidateRequest candidate) {
+        CandidateResponse response = candidateService.createCandidate(candidate);
 
-            return ResponseEntity.ok(response);
-        }catch (Exception e){
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody @Valid LoginRequest request) {
-        try {
-            LoginResponse valida = candidateService.login(request);
-            return ResponseEntity.ok(valida);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        LoginResponse loginResponse = candidateService.login(request);
+        return ResponseEntity.ok(loginResponse);
     }
 
     @GetMapping("/me")
     public ResponseEntity<?> findCandidadate(Authentication authentication) {
         String email = authentication.getName();
 
-        CandidateResponse response =candidateService.searchByEmail(email);
+        CandidateResponse response = candidateService.searchByEmail(email);
 
         return ResponseEntity.ok(response);
     }
