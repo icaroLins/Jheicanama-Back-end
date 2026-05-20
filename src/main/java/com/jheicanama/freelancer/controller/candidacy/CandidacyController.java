@@ -23,56 +23,52 @@ public class CandidacyController {
     @Autowired
     private ContractorService contractorService;
 
-    @PostMapping("/candidatar/{vagaId}")
-    public ResponseEntity<?> candidacyJob(Authentication authentication, @PathVariable Long vagaId) {
-        try {
-            String email = authentication.getName();
-            Candidate candidate = candidateService.findEntityByEmail(email);
+    @PostMapping("/candidatar/{jobId}")
+    public ResponseEntity<?> applyToJob(Authentication authentication, @PathVariable Long jobId) {
+        String email = authentication.getName();
+        Candidate candidate = candidateService.findEntityByEmail(email);
 
-            CandidacyResponse response = candidacyService.candidatar(candidate.getId(), vagaId);
+        CandidacyResponse response = candidacyService.apply(candidate.getId(), jobId);
 
-            return ResponseEntity.ok(response);
-        }catch (Exception e){
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/vaga/{jobId}")
-    public ResponseEntity<?> listCandidacyVacancies(Authentication authentication, @PathVariable Long jobId) {
+    public ResponseEntity<?> listByJob(Authentication authentication, @PathVariable Long jobId) {
 
             String email = authentication.getName();
             Contractor contractor = contractorService.contractorFindByEmail(email);
 
-            List<CandidacyResponse> response = candidacyService.listarPorVagas(jobId);
+            List<CandidacyResponse> response = candidacyService.listByJob(jobId);
 
             return ResponseEntity.ok(response);
     }
 
     @GetMapping("/candidato")
-    public ResponseEntity<?> listCandidacyCandidate(Authentication authentication) {
+    public ResponseEntity<?> listByCandidate(Authentication authentication) {
         String email = authentication.getName();
         Candidate candidate = candidateService.findEntityByEmail(email);
 
-        List<CandidacyResponse> response = candidacyService.getCandidaturasDoCandidato(candidate.getId());
+        List<CandidacyResponse> response = candidacyService.listByCandidate(candidate.getId());
 
         return ResponseEntity.ok(response);
     }
 
     @PutMapping("/recusar/{candidacyId}")
-    public ResponseEntity<?> refuseCandidacy(Authentication authentication, @PathVariable Long candidacyId) {
+    public ResponseEntity<?> rejectCandidacy(Authentication authentication, @PathVariable Long candidacyId) {
         String email = authentication.getName();
         Contractor contractor = contractorService.contractorFindByEmail(email);
 
-        CandidacyResponse response = candidacyService.recusarCandidatura(candidacyId, contractor.getId());
+        CandidacyResponse response = candidacyService.rejectCandidacy(candidacyId, contractor.getId());
         return ResponseEntity.ok(response);
     }
 
     @PutMapping("/aceitar/{candidacyId}")
-    public ResponseEntity<?> aceptCandidacy(Authentication authentication, @PathVariable Long candidacyId) {
+    public ResponseEntity<?> acceptCandidacy(Authentication authentication, @PathVariable Long candidacyId) {
         String email = authentication.getName();
         Contractor contractor = contractorService.contractorFindByEmail(email);
 
-        CandidacyResponse response = candidacyService.aceitarCandidatura(candidacyId, contractor.getId());
+        CandidacyResponse response = candidacyService.acceptCandidacy(candidacyId, contractor.getId());
 
         return ResponseEntity.ok(response);
     }

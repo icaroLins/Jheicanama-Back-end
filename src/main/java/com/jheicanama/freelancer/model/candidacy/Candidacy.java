@@ -1,6 +1,6 @@
 package com.jheicanama.freelancer.model.candidacy;
 
-import com.jheicanama.freelancer.enums.StatusCandidatura;
+import com.jheicanama.freelancer.enums.CandidacyStatus;
 import com.jheicanama.freelancer.model.job.JobVacancies;
 import com.jheicanama.freelancer.model.user.Candidate;
 import jakarta.persistence.*;
@@ -22,16 +22,16 @@ public class Candidacy {
 
     @ManyToOne
     @JoinColumn(name = "job_vancancy_id", nullable= false)
-    private JobVacancies vagas;
+    private JobVacancies job;
 
-    private LocalDateTime dataCandidatura = LocalDateTime.now();
+    private LocalDateTime applicationDate = LocalDateTime.now();
 
     @Enumerated(EnumType.STRING)
-    private StatusCandidatura status = StatusCandidatura.PENDENTE;
+    private CandidacyStatus status = CandidacyStatus.PENDING;
 
-    public Candidacy(Candidate user, JobVacancies vagas) {
+    public Candidacy(Candidate user, JobVacancies job) {
         this.user = user;
-        this.vagas = vagas;
+        this.job = job;
     }
 
     public Candidacy(){

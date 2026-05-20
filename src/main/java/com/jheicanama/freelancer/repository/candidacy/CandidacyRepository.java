@@ -11,9 +11,10 @@ import java.util.Optional;
 
 @Repository
 public interface CandidacyRepository extends JpaRepository<Candidacy, Long> {
-    Optional<Candidacy> findByUserAndVagas(Candidate user, JobVacancies vagas);
+    Optional<Candidacy> findByUserAndJob(Candidate user, JobVacancies job);
+    boolean existsByUserAndJob(Candidate user, JobVacancies job);
     List<Candidacy> findByUser(Candidate user);
-    List<Candidacy> findByVagas(JobVacancies vagas);
-    void deleteByVagas(JobVacancies vagas);
-    void deleteByVagas_Id(Long vagaId);
+    List<Candidacy> findByJob(JobVacancies job);
+    void deleteByJob(JobVacancies job);
+    void deleteByJob_Id(Long jobId);
 }

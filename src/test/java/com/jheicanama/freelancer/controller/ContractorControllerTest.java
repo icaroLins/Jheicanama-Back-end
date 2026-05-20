@@ -9,18 +9,17 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.http.MediaType;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -40,100 +39,181 @@ public class ContractorControllerTest {
 
     @Test
     @Transactional
-    void shouldCreateContractor() throws Exception {
-
-        String json = """
-        {
-            "name": "Icaro",
-            "email": "icaro@email.com",
-            "password": "123456",
-            "role": "CONTRACTOR",
-            "cnpj": "123456",
-            "empresa": "Linns",
-            "telefone": "61 981037781"
-       }
-       """;
+    void shouldCreateContractorSuccessfully() throws Exception {
+        String json = contractorJson("Icaro", "icaro@email.com", "12.345.678/0001-90");
 
         mockMvc.perform(post("/contractor/create")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andDo(print())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.email").value("icaro@email.com"));
+                .andExpect(jsonPath("$.email").value("icaro@email.com"))
+                .andExpect(jsonPath("$.name").value("Icaro"))
+                .andExpect(jsonPath("$.cnpj").value("12345678000190"))
+                .andExpect(jsonPath("$.empresa").value("Linns"))
+                .andExpect(jsonPath("$.telefone").value("61 981037781"));
     }
 
     @Test
     @Transactional
-    void shouldNotCreateContractor() throws Exception {
+    void shouldReturnConflictWhenEmailAlreadyExists() throws Exception {
+        String firstContractorJson = contractorJson("Icaro", "icaro@email.com", "12.345.678/0001-90");
+        String duplicatedEmailJson = contractorJson("Maria", "icaro@email.com", "98.765.432/0001-10");
+
+        mockMvc.perform(post("/contractor/create")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(firstContractorJson))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/contractor/create")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(duplicatedEmailJson))
+                .andDo(print())
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Email ja cadastrado!"))
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.error").value("Conflict"))
+                .andExpect(jsonPath("$.path").value("/contractor/create"));
+    }
+
+    @Test
+    @Transactional
+    void shouldReturnBadRequestWhenRequiredFieldIsMissing() throws Exception {
         String json = """
         {
-            "name": "Icaro",
+            "name": "",
             "email": "icaro@email.com",
             "password": "123456",
             "role": "CONTRACTOR",
-            "cnpj": "123456",
+            "cnpj": "12.345.678/0001-90",
             "empresa": "Linns",
             "telefone": "61 981037781"
-       }
-       """;
+        }
+        """;
 
         mockMvc.perform(post("/contractor/create")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
+                .andDo(print())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("name: Nome é obrigatório"))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.path").value("/contractor/create"));
+    }
+
+    @Test
+    @Transactional
+    void shouldLoginContractorSuccessfully() throws Exception {
+        Contractor contractor = createContractor("icarolins@email.com");
+
+        String jsonLogin = """
+        {
+            "email": "icarolins@email.com",
+            "password": "123456"
+        }
+        """;
+
+        mockMvc.perform(post("/contractor/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonLogin))
                 .andDo(print())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.email").value("icaro@email.com"));
+                .andExpect(jsonPath("$.userId").value(contractor.getId()))
+                .andExpect(jsonPath("$.email").value("icarolins@email.com"))
+                .andExpect(jsonPath("$.token").isNotEmpty());
+    }
 
+    @Test
+    @Transactional
+    void shouldReturnUnauthorizedWhenLoginEmailDoesNotExist() throws Exception {
+        String jsonLogin = """
+        {
+            "email": "notfound@email.com",
+            "password": "123456"
+        }
+        """;
 
-        mockMvc.perform(post("/contractor/create")
+        mockMvc.perform(post("/contractor/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json))
+                        .content(jsonLogin))
                 .andDo(print())
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Email ou Senha invalido"))
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.error").value("Unauthorized"))
+                .andExpect(jsonPath("$.path").value("/contractor/login"));
     }
 
     @Test
     @Transactional
-    void sholdLoginContractor() throws Exception {
-        String senha = passwordEncoder.encode("123456");
+    void shouldReturnUnauthorizedWhenLoginPasswordIsInvalid() throws Exception {
+        createContractor("icarolins@email.com");
 
-        Contractor contractor = new Contractor(senha, "Ícaro Lins", "icarolins@email.com", "", Role.CONTRACTOR, "123456", "Linns", "61 9 81037781");
-        contractorRepository.save(contractor);
+        String jsonLogin = """
+        {
+            "email": "icarolins@email.com",
+            "password": "wrong-password"
+        }
+        """;
 
-       String jsonLogin = """
-               {
-                    "email": "icarolins@email.com",
-                    "password": "123456"
-               }
-               """;
-
-       mockMvc.perform(post("/contractor/login")
-                       .contentType(MediaType.APPLICATION_JSON)
-                       .content(jsonLogin))
-               .andDo(print())
-               .andExpect(status().isOk());
+        mockMvc.perform(post("/contractor/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonLogin))
+                .andDo(print())
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Email ou Senha invalido"))
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.error").value("Unauthorized"))
+                .andExpect(jsonPath("$.path").value("/contractor/login"));
     }
 
     @Test
     @Transactional
-    void sholdGetContractor() throws Exception {
-        String senha = passwordEncoder.encode("123456");
-
-        Contractor contractor = new Contractor(senha, "Ícaro Lins", "icarolins@email.com", "", Role.CONTRACTOR, "123456", "Linns", "61 9 81037781");
-        contractorRepository.save(contractor);
+    void shouldGetContractor() throws Exception {
+        Contractor contractor = createContractor("icarolins@email.com");
 
         LoginRequest loginRequest = new LoginRequest();
-
         loginRequest.setPassword("123456");
         loginRequest.setEmail(contractor.getEmail());
 
         String token = contractorService.contractorLogin(loginRequest).getToken();
 
         mockMvc.perform(get("/contractor/me")
-                .header("Authorization", "Bearer " + token))
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andDo(print())
                 .andExpect(jsonPath("$.email").value("icarolins@email.com"))
-                .andExpect(jsonPath("$.name").value("Ícaro Lins"));
+                .andExpect(jsonPath("$.name").value("Icaro Lins"));
+    }
+
+    private Contractor createContractor(String email) {
+        String password = passwordEncoder.encode("123456");
+        Contractor contractor = new Contractor(
+                password,
+                "Icaro Lins",
+                email,
+                "",
+                Role.CONTRACTOR,
+                "123456",
+                "Linns",
+                "61 9 81037781"
+        );
+
+        return contractorRepository.save(contractor);
+    }
+
+    private String contractorJson(String name, String email, String cnpj) {
+        return """
+        {
+            "name": "%s",
+            "email": "%s",
+            "password": "123456",
+            "role": "CONTRACTOR",
+            "cnpj": "%s",
+            "empresa": "Linns",
+            "telefone": "61 981037781"
+        }
+        """.formatted(name, email, cnpj);
     }
 }

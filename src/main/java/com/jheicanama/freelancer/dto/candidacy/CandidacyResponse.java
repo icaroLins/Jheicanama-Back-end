@@ -1,6 +1,6 @@
 package com.jheicanama.freelancer.dto.candidacy;
 
-import com.jheicanama.freelancer.enums.StatusCandidatura;
+import com.jheicanama.freelancer.enums.CandidacyStatus;
 import lombok.Data;
 
 @Data
@@ -13,9 +13,9 @@ public class CandidacyResponse {
     private String jobArea;
     private String contractorName;
     private String contractorEmpresa;
-    private StatusCandidatura status;
+    private CandidacyStatus status;
 
-    public CandidacyResponse(Long id, String candidateName, String jobTitle, String contractorName, StatusCandidatura status) {
+    public CandidacyResponse(Long id, String candidateName, String jobTitle, String contractorName, CandidacyStatus status) {
         this.id = id;
         this.candidateName = candidateName;
         this.jobTitle = jobTitle;

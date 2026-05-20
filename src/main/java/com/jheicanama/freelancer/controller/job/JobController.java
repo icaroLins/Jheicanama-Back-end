@@ -39,7 +39,7 @@ public class JobController {
         Contractor contractor = contractorService.contractorFindByEmail(email);
         job.setContractor(contractor);
 
-        JobResponse update = jobService.edidVaga(id, contractor.getId(), job);
+        JobResponse update = jobService.updateJob(id, contractor.getId(), job);
         return ResponseEntity.ok(update);
     }
 
