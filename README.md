@@ -176,7 +176,7 @@ A API retorna erros de forma padronizada, facilitando o consumo pelo front-end:
 | Maria | Desenvolvedor Front-End |
 | Ícaro | Desenvolvedor Back-End |
  
-🖥️ [Repositório do Front-End](#) *(https://github.com/icaroLins/FrontJheicanama.git)*
+🖥️ [Repositório do Front-End](#) *(https://github.com/icaroLins/FrontJheicanama.git)* - Front em atualização!
  
 ---
  
